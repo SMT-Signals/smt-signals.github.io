@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30T00:30:04Z",
+  "updated_at": "2026-11-30T04:30:03Z",
   "delay_hours": 24.0,
   "live_since": "2026-10-20T15:02:13Z",
   "live": {
@@ -12,7 +12,7 @@
     "r_per_trade": 0.7248,
     "max_drawdown_r": 3.008,
     "open_public": 2,
-    "open_not_yet_public": 0
+    "open_not_yet_public": 1
   },
   "backtest": {
     "trades": 3212,
@@ -20,7 +20,7 @@
     "total_r": 971.7,
     "r_per_trade": 0.3025215442092156,
     "max_drawdown_r": 28.75,
-    "data_to": "2026-11-30T00:00:00Z",
+    "data_to": "2026-11-30T04:00:00Z",
     "rules_since": "2026-10-19"
   }
 }
