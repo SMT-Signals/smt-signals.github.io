@@ -131,7 +131,7 @@ a.tile:hover { border-color: var(--accent-line); }
 .pill.info { background: var(--info-bg); color: var(--info); }
 .pill.plain { background: transparent; color: var(--text-2); border: 1px solid var(--line-2); font-weight: 500; }
 .pill.sm { padding: 2px 8px; font-size: 11px; }
-.pill.side { padding: 2px 8px; font-size: 11px; font-weight: 700; }
+.pill.side { padding: 2px 8px; font-size: 11px; font-weight: 700; display: inline-flex; flex: none; flex-direction: row; gap: 6px; }   /* .side (cột chi tiết) cũng là flex */
 .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text-2); }
@@ -567,6 +567,39 @@ form.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .xin { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: start; }
 .xside { display: flex; flex-direction: column; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { .dayhead .caret, .kbtn svg { transition: none; } }
+
+/* ---- Hệ thống: thẻ Cập nhật code ----------------------------------------------------------------- */
+.deploy-refs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.commits { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.commits li { overflow-wrap: anywhere; }
+.commits code { color: var(--link); font-size: 12px; }
+@media (max-width: 640px) { .deploy-refs { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- tab Lệnh ảo (ui/pages/_shadow.html) ---------------------------------------------------------- */
+.shadow-intro { border-style: dashed; }
+.shadow-intro h2 { font-size: 15px; }
+.tiles.shadow-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rulecards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rulecard { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px;
+  border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: var(--tile); }
+.rulecard b { display: block; color: var(--strong); }
+.rulecard small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.rulecard .rv { text-align: right; }
+.rulecard .rv small.pos { color: var(--pos); }
+.rulecard .rv small.neg { color: var(--neg); }
+.shadow-tbl .c-bar { width: 200px; min-width: 160px; }
+.shadow-tbl .dayhead { padding-top: 8px; padding-bottom: 8px; }
+.shadow-tbl .dayhead .bname { flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.shadow-tbl .dayhead .bname .l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.shadow-tbl .dayhead .bname .faint { padding-left: 20px; }
+.shadow-tbl .dayhead .dmeta { flex-wrap: wrap; justify-content: flex-end; }
+.mtrack .tick { fill: var(--muted); opacity: .7; }
+.info-t { color: var(--info); }
+.shadow-tbl td.rv { font-weight: 600; }
+@media (max-width: 900px) {
+  .tiles.shadow-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rulecards { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* ---- điện thoại: bảng lệnh thành thẻ, chi tiết toàn màn, menu ở đáy ------------------------------ */
 @media (max-width: 640px) {
