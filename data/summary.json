@@ -1,26 +1,26 @@
 {
-  "updated_at": "2026-12-03T12:30:04Z",
+  "updated_at": "2026-12-03T16:30:04Z",
   "delay_hours": 24.0,
   "live_since": "2026-10-20T15:02:13Z",
   "live": {
-    "closed_trades": 66,
-    "tp3": 44,
+    "closed_trades": 67,
+    "tp3": 45,
     "sl": 18,
     "other": 4,
-    "win_rate": 0.7096774193548387,
-    "total_r": 40.144,
-    "r_per_trade": 0.6082,
+    "win_rate": 0.7142857142857143,
+    "total_r": 40.301,
+    "r_per_trade": 0.6015,
     "max_drawdown_r": 6.299,
     "open_public": 0,
-    "open_not_yet_public": 9
+    "open_not_yet_public": 8
   },
   "backtest": {
-    "trades": 3218,
-    "win_rate": 0.5926041019266626,
-    "total_r": 971.27,
-    "r_per_trade": 0.30182408328154153,
+    "trades": 3220,
+    "win_rate": 0.5928571428571429,
+    "total_r": 972.54,
+    "r_per_trade": 0.30202968944099395,
     "max_drawdown_r": 28.75,
-    "data_to": "2026-12-03T12:00:00Z",
+    "data_to": "2026-12-03T16:00:00Z",
     "rules_since": "2026-10-19"
   }
 }
