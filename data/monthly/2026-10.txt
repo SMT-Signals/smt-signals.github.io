@@ -1,9 +1,9 @@
 📊 SMT Signals · October 2026
-Closed 21 trades: 15 TP3 · 6 SL · 0 other
-Result +13.4R · win rate 71% · max drawdown −2.2R
-Backtest expectation for 21 trades: +6.3R
-Since launch (20/10/2026): +13.4R
+Closed 21 signals: 16 TP3 · 5 SL
+Result +14.0R after fees · win rate 76% · max drawdown −2.3R
+Backtest expectation for 21 signals: +6.3R
+Since 21/10/2026: +14.0R
 
-Every trade: https://smt-signals.github.io/report/2026-10/
+Every signal: https://smt-signals.github.io/report/2026-10/
 Verify on GitHub: https://github.com/SMT-Signals/smt-signals.github.io/commits/main
 Not investment advice.
