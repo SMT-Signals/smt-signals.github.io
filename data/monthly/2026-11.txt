@@ -2,7 +2,7 @@
 Closed 38 signals: 30 TP3 · 8 SL
 Result +28.6R after fees · win rate 79% · max drawdown −3.0R
 Backtest expectation for 38 signals: +11.5R
-Since 21/10/2026: +42.6R
+Since 21/10/2026: +41.6R
 
 Every signal: https://smt-signals.github.io/report/2026-11/
 Verify on GitHub: https://github.com/SMT-Signals/smt-signals.github.io/commits/main
