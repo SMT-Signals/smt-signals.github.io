@@ -1,26 +1,26 @@
 {
-  "updated_at": "2026-12-04T20:30:04Z",
+  "updated_at": "2026-12-05T00:30:03Z",
   "delay_hours": 24.0,
   "tracked_since": "2026-10-21T16:00:00Z",
   "method": "signal-based since 2026-12-04, all past signals recomputed: entry at the 4h signal candle close, exit on the first closed 4h candle touching SL or TP3 (both in one candle = SL), 100% at TP3, R after trading fees both ways, no funding; signals skipped by a rule are logged but not counted",
   "signals": {
-    "closed_signals": 69,
-    "tp3": 50,
+    "closed_signals": 76,
+    "tp3": 57,
     "sl": 19,
-    "win_rate": 0.7246376811594203,
-    "total_r": 40.1623,
-    "r_per_signal": 0.5821,
+    "win_rate": 0.75,
+    "total_r": 49.1964,
+    "r_per_signal": 0.6473,
     "max_drawdown_r": 6.3575,
-    "open_public": 7,
-    "open_not_yet_public": 0
+    "open_public": 0,
+    "open_not_yet_public": 19
   },
   "backtest": {
-    "trades": 3221,
-    "win_rate": 0.5926730828935113,
-    "total_r": 971.54,
-    "r_per_trade": 0.3016254579323193,
+    "trades": 3229,
+    "win_rate": 0.5936822545679777,
+    "total_r": 981.51,
+    "r_per_trade": 0.3039665221430785,
     "max_drawdown_r": 28.75,
-    "data_to": "2026-12-04T20:00:00Z",
+    "data_to": "2026-12-05T00:00:00Z",
     "rules_since": "2026-10-19"
   }
 }
