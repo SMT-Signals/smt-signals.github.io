@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T12:30:04Z",
+  "updated_at": "2026-12-07T16:30:07Z",
   "delay_hours": 24.0,
   "tracked_since": "2026-10-21T16:00:00Z",
   "method": "signal-based since 2026-12-04, all past signals recomputed: entry at the 4h signal candle close, exit on the first closed 4h candle touching SL or TP3 (both in one candle = SL), 100% at TP3, R after trading fees both ways, no funding; signals skipped by a rule are logged but not counted",
@@ -20,7 +20,7 @@
     "total_r": 980.28,
     "r_per_trade": 0.3032094648932881,
     "max_drawdown_r": 28.75,
-    "data_to": "2026-12-07T12:00:00Z",
+    "data_to": "2026-12-07T16:00:00Z",
     "rules_since": "2026-10-19"
   }
 }
