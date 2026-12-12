@@ -320,7 +320,8 @@ document.addEventListener("click", function (ev) {
   if (ev.target.tagName === "DIALOG" && ev.target.classList.contains("wide")) ev.target.close();
 });
 
-// Điện thoại: chi tiết lệnh phủ toàn màn; nút "← Danh sách lệnh" xoá chi tiết và bỏ ?sel= khỏi URL.
+// Nút "← Danh sách lệnh" ở đầu chi tiết lệnh (mọi bề rộng; điện thoại: chi tiết phủ toàn màn) xoá chi tiết và bỏ ?sel=
+// khỏi URL.
 document.addEventListener("click", function (ev) {
   var b = ev.target.closest("[data-detail-close]");
   if (!b) return;
