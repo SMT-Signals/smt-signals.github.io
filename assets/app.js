@@ -6,6 +6,22 @@ document.addEventListener("click", function (ev) {
   if (btn) { btn.classList.add("spin"); location.reload(); }
 });
 
+// Nút "← Quay lại" ở trang sâu (Theo mã, a[data-back]): vào từ một trang khác của web trong cùng tab thì lùi lịch sử
+// (như nút Back của trình duyệt); mở thẳng link / tab mới thì theo href. Web gửi Referrer-Policy no-referrer nên không
+// đọc được document.referrer: tự nhớ trang trước trong sessionStorage (riêng từng tab, tải lại trang không mất).
+var backPrev = null;
+try {
+  var here = location.pathname + location.search, last = sessionStorage.getItem("smt-here");
+  if (last && last !== here) sessionStorage.setItem("smt-prev", last);
+  sessionStorage.setItem("smt-here", here);
+  backPrev = sessionStorage.getItem("smt-prev");
+} catch (e) { /* chặn bộ nhớ: nút chỉ theo href */ }
+document.addEventListener("click", function (ev) {
+  var a = ev.target.closest("a[data-back]");
+  if (!a || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  if (backPrev && history.length > 1) { ev.preventDefault(); history.back(); }
+});
+
 // Nút sao chép mã lệnh (data-copy).
 document.addEventListener("click", function (ev) {
   var btn = ev.target.closest("[data-copy]");

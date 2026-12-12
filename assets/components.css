@@ -498,6 +498,7 @@ form.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .kc-legend i { font-style: normal; color: var(--strong); }
 .kc-legend .pos { color: var(--pos); }
 .kc-legend .neg { color: var(--neg); }
+.kc-legend .kc-live { color: var(--info); }
 .kc-box { position: relative; height: 300px; border: 1px solid var(--line); border-radius: 12px; background: var(--tile);
   overflow: hidden; touch-action: pan-y; }
 .kc-box.lg { height: min(68vh, 600px); }
