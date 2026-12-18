@@ -9,13 +9,18 @@ document.addEventListener("click", function (ev) {
 // Nút "← Quay lại" ở trang sâu (Theo mã, a[data-back]): vào từ một trang khác của web trong cùng tab thì lùi lịch sử
 // (như nút Back của trình duyệt); mở thẳng link / tab mới thì theo href. Web gửi Referrer-Policy no-referrer nên không
 // đọc được document.referrer: tự nhớ trang trước trong sessionStorage (riêng từng tab, tải lại trang không mất).
+// Cập nhật cả khi chuyển trang không tải lại (sự kiện smt:swap).
 var backPrev = null;
-try {
-  var here = location.pathname + location.search, last = sessionStorage.getItem("smt-here");
-  if (last && last !== here) sessionStorage.setItem("smt-prev", last);
-  sessionStorage.setItem("smt-here", here);
-  backPrev = sessionStorage.getItem("smt-prev");
-} catch (e) { /* chặn bộ nhớ: nút chỉ theo href */ }
+function trackHere() {
+  try {
+    var here = location.pathname + location.search, last = sessionStorage.getItem("smt-here");
+    if (last && last !== here) sessionStorage.setItem("smt-prev", last);
+    sessionStorage.setItem("smt-here", here);
+    backPrev = sessionStorage.getItem("smt-prev");
+  } catch (e) { /* chặn bộ nhớ: nút chỉ theo href */ }
+}
+trackHere();
+document.addEventListener("smt:swap", trackHere);
 document.addEventListener("click", function (ev) {
   var a = ev.target.closest("a[data-back]");
   if (!a || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
@@ -114,12 +119,13 @@ document.addEventListener("keydown", function (ev) {
 
 // "Xem gần đây" ở menu bên: trang có <meta name="smt-recent" content="nhãn|đường dẫn"> (trang mã, lệnh đang xem)
 // được nhớ trong localStorage của trình duyệt này, tối đa 5 mục. Chặn bộ nhớ thì chỉ không hiện danh sách.
+// Chạy lúc tải trang và sau mỗi lần chuyển trang không tải lại (menu bên được thay bằng bản mới từ máy chủ).
 (function () {
   var KEY = "smt-recent";
   function load() {
     try { var x = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(x) ? x : []; } catch (e) { return []; }
   }
-  document.addEventListener("DOMContentLoaded", function () {
+  function update() {
     var list = load();
     var meta = document.querySelector('meta[name="smt-recent"]');
     if (meta) {
@@ -143,7 +149,9 @@ document.addEventListener("keydown", function (ev) {
       li.appendChild(a);
       ul.appendChild(li);
     });
-  });
+  }
+  document.addEventListener("DOMContentLoaded", update);
+  document.addEventListener("smt:swap", update);
 })();
 
 // Chọn nhanh trong form (nút data-set="tên ô|giá trị" đặt giá trị cho ô rồi gửi form) — dùng ở bộ lọc dạng nút.
@@ -227,12 +235,16 @@ document.addEventListener("keydown", function (ev) {
   });
 });
 
-// Chuyển trong cùng trang không tải lại cả trang: nút chọn, phân trang, ô lịch / lưới tháng, form lọc lấy trang mới
-// bằng fetch rồi chỉ thay phần đầu trang + nội dung (#page), giữ vị trí cuộn, cập nhật URL (Back / gửi link vẫn đúng).
-// Lỗi gì cũng quay về tải trang thường. Thanh #loadbar chạy cả khi chuyển sang trang khác.
+// Chuyển trang không tải lại cả trang: lấy trang mới bằng fetch rồi thay phần thân, giữ CSS / JS / kết nối đã có.
+// - Cùng trang (nút chọn, phân trang, tab con, ô lịch, form lọc): chỉ thay đầu trang + nội dung (#page), giữ vị trí cuộn.
+// - Sang trang khác của web (menu, link trong bảng, ô tìm): thay cả cột chính (.main) + menu, cuộn lên đầu.
+// URL cập nhật bằng history (Back / gửi link vẫn đúng). Bấm là có phản hồi ngay: mục menu của trang sắp mở sáng lên và
+// nhấp nháy, nội dung mờ đi, thanh #loadbar chạy. Bấm tiếp chỗ khác thì bỏ lần tải trước. Lỗi gì cũng quay về tải trang
+// thường. File tĩnh, tải CSV, API, link mở tab mới / có download / htmx luôn đi đường thường.
 (function () {
-  var SOFT = ".seg a, .pager a, .uline a, .pick-grid a, .cal a.day, .heat-grid a.cell, a[data-soft]";
-  var bar = null, timer = null;
+  var SAME = ".seg a, .pager a, .uline a, .pick-grid a, .cal a.day, .heat-grid a.cell, a[data-soft]";
+  var HARD = /^\/(static|tai|api|healthz|manifest)(\/|\.|$)/;
+  var bar = null, timer = null, ctl = null, seq = 0, shown = location.pathname;
   function barStart() {
     bar = bar || document.getElementById("loadbar");
     if (!bar) return;
@@ -246,81 +258,126 @@ document.addEventListener("keydown", function (ev) {
     bar.className = "done";
     timer = setTimeout(function () { bar.className = ""; }, 600);
   }
-  function swap(doc) {
+  function busy(on) {
     var page = document.getElementById("page");
-    var next = doc.getElementById("page");
-    if (!page || !next) return false;
+    if (page) page.classList.toggle("busy", on);
+    if (!on) document.querySelectorAll(".snav a.pending").forEach(function (a) { a.classList.remove("pending"); });
+  }
+  function markNav(path) {                      // phản hồi ngay khi bấm, trước khi máy chủ trả trang
+    var links = document.querySelectorAll(".snav a"), hit = null;
+    links.forEach(function (a) { if (a.pathname === path) hit = a; });
+    if (!hit) return;
+    links.forEach(function (a) {
+      a.classList.toggle("on", a === hit);
+      if (a === hit) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    hit.classList.add("pending");
+  }
+  function swapSame(doc) {
+    var page = document.getElementById("page"), next = doc.getElementById("page");
+    if (!page || !next) return null;
+    var nodes = [next];
     [".pagehead", ".subnav"].forEach(function (sel) {
       var a = document.querySelector(sel), b = doc.querySelector(sel);
-      if (a && b) a.replaceWith(b);
+      if (a && b) { a.replaceWith(b); nodes.push(b); }
     });
     page.replaceWith(next);
     next.classList.add("enter");
+    return nodes;
+  }
+  function swapPage(doc) {
+    var main = document.querySelector(".main"), next = doc.querySelector(".main");
+    if (!main || !next) return null;
+    var nodes = [next];
+    main.replaceWith(next);
+    [".snav", ".sidebox"].forEach(function (sel) {
+      var a = document.querySelector(sel), b = doc.querySelector(sel);
+      if (a && b) { a.replaceWith(b); nodes.push(b); }
+    });
+    var page = document.getElementById("page");
+    if (page) page.classList.add("enter");
+    return nodes;
+  }
+  function finish(doc, nodes) {
     document.title = doc.title;
     var meta = doc.querySelector('meta[name="smt-recent"]'), cur = document.querySelector('meta[name="smt-recent"]');
     if (cur) cur.remove();
     if (meta) document.head.appendChild(meta);
-    if (window.htmx) window.htmx.process(next);
+    var jump = document.getElementById("jump");
+    if (jump) { jump.value = ""; if (document.activeElement === jump) jump.blur(); }
+    if (window.htmx) nodes.forEach(function (n) { window.htmx.process(n); });
     document.dispatchEvent(new CustomEvent("smt:swap"));
-    return true;
   }
-  function go(url, push, jump) {
-    var page = document.getElementById("page");
-    if (page) page.classList.add("busy");
+  // mode: "same" = cùng trang, giữ cuộn; "page" = trang khác, lên đầu; "pop" = nút Back / Forward, để trình duyệt cuộn
+  function go(url, push, jump, mode) {
+    var target = new URL(url, location.href);
+    if (ctl) ctl.abort();
+    ctl = window.AbortController ? new AbortController() : null;
+    var mine = ++seq;
+    if (target.pathname !== shown) markNav(target.pathname);
+    busy(true);
     barStart();
-    fetch(url, { credentials: "same-origin", headers: { "X-SMT-Soft": "1" } })
+    fetch(target.href, { credentials: "same-origin", headers: { "X-SMT-Soft": "1" }, signal: ctl ? ctl.signal : undefined })
       .then(function (r) {
-        if (!r.ok || new URL(r.url).pathname !== new URL(url, location.href).pathname) throw new Error("full");
-        return r.text();
+        var ct = r.headers.get("content-type") || "";
+        if (!r.ok || ct.indexOf("text/html") !== 0) throw new Error("full");
+        return r.text().then(function (html) { return { html: html, url: r.url || target.href }; });
       })
-      .then(function (html) {
-        var doc = new DOMParser().parseFromString(html, "text/html");
-        if (push) history.pushState({ smt: 1 }, "", url);
-        if (!swap(doc)) throw new Error("full");
-        var h = new URL(url, location.href).hash;
-        if (jump && h) {
-          var el = document.getElementById(h.slice(1));
-          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+      .then(function (res) {
+        if (mine !== seq) return;               // đã bấm sang chỗ khác
+        var doc = new DOMParser().parseFromString(res.html, "text/html");
+        var fin = new URL(res.url, location.href);
+        fin.hash = target.hash;
+        var same = mode === "same" && fin.pathname === shown;
+        var nodes = same ? swapSame(doc) : swapPage(doc);
+        if (!nodes) throw new Error("full");
+        if (push) history.pushState({ smt: 1 }, "", fin.href);
+        else if (fin.href !== location.href) history.replaceState({ smt: 1 }, "", fin.href);
+        shown = fin.pathname;
+        finish(doc, nodes);
+        var el = fin.hash ? document.getElementById(decodeURIComponent(fin.hash.slice(1))) : null;
+        if (el && (jump || mode === "page")) el.scrollIntoView({ behavior: same ? "smooth" : "auto", block: "start" });
+        else if (mode === "page") window.scrollTo(0, 0);
+        busy(false);
         barDone();
       })
-      .catch(function () { location.href = url; });
+      .catch(function (e) {
+        if ((e && e.name === "AbortError") || mine !== seq) return;
+        if (push) location.href = target.href; else location.replace(target.href);
+      });
   }
-  function sameOrigin(a) {
-    return a.origin === location.origin && !a.target && !a.hasAttribute("download");
+  function soft(a) {
+    return a.origin === location.origin && !a.target && !a.hasAttribute("download") && !a.hasAttribute("hx-get")
+      && !a.hasAttribute("data-hard") && a.getAttribute("href").charAt(0) !== "#" && !HARD.test(a.pathname);
   }
   document.addEventListener("click", function (ev) {
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     var a = ev.target.closest("a[href]");
-    if (!a || !sameOrigin(a) || a.getAttribute("href").charAt(0) === "#" || a.hasAttribute("hx-get")) return;
-    if (a.matches(SOFT) && a.pathname === location.pathname && !a.closest("details:not(.picker)")) {
-      ev.preventDefault();
-      var d = a.closest("details.picker");
-      if (d) d.removeAttribute("open");
-      go(a.href, true, a.closest(".heat-grid") !== null || a.hasAttribute("data-jump"));
-      return;
-    }
-    barStart();                                 // sang trang khác: tải thường, vẫn có thanh chạy
+    if (!a || !soft(a)) return;
+    if (a.hash && a.pathname === location.pathname && a.search === location.search) return;   // nhảy tới mục trong trang
+    ev.preventDefault();
+    var d = a.closest("details.picker");
+    if (d) d.removeAttribute("open");
+    var same = a.matches(SAME) && a.pathname === shown && !a.closest("details:not(.picker)");
+    go(a.href, true, a.closest(".heat-grid") !== null || a.hasAttribute("data-jump"), same ? "same" : "page");
   });
   document.addEventListener("submit", function (ev) {
     var f = ev.target;
-    if (ev.defaultPrevented || !f.matches("form.filters") || (f.method || "get").toLowerCase() !== "get") {
-      if (!ev.defaultPrevented) barStart();
-      return;
-    }
+    if (ev.defaultPrevented) return;
     var url = new URL(f.getAttribute("action") || location.pathname, location.href);
+    if ((f.method || "get").toLowerCase() !== "get" || f.target || url.origin !== location.origin
+        || HARD.test(url.pathname)) { barStart(); return; }
     var q = new URLSearchParams();
     new FormData(f).forEach(function (v, k) { if (v !== "") q.append(k, v); });
     url.search = q.toString();
-    if (url.pathname !== location.pathname) return;
     ev.preventDefault();
-    go(url.toString(), true, false);
+    go(url.toString(), true, false, f.matches("form.filters") && url.pathname === shown ? "same" : "page");
   });
   history.replaceState({ smt: 1 }, "", location.href);
   window.addEventListener("popstate", function (ev) {
-    if (ev.state && ev.state.smt) go(location.href, false, false);
+    if (ev.state && ev.state.smt) go(location.href, false, false, "pop");
   });
-  window.addEventListener("pageshow", function () { barDone(); });
+  window.addEventListener("pageshow", function () { busy(false); barDone(); });
 })();
 
 // Biểu đồ nến của lệnh: nút "Phóng to" mở hộp thoại (data-dialog-open="id"), nút Đóng / bấm ra nền thì đóng.

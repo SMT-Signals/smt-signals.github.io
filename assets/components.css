@@ -477,9 +477,14 @@ form.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 #page.busy { opacity: .55; pointer-events: none; }
 #page.enter { animation: page-in .22s ease-out; }
 @keyframes page-in { from { opacity: .4; } to { opacity: 1; } }
+/* chuyển trang (app.js): mục menu vừa bấm sáng lên và nhấp nháy tới khi trang mới hiện ra; màn cảm ứng: thanh dày hơn */
+.snav a.pending { animation: nav-pending .9s ease-in-out infinite; }
+@keyframes nav-pending { 50% { opacity: .45; } }
+@media (pointer: coarse) { #loadbar { height: 4px; } }
 @media (prefers-reduced-motion: reduce) {
   #loadbar.run, #loadbar.done { transition: none; }
   #page.enter { animation: none; }
+  .snav a.pending { animation: none; }
 }
 
 /* ---- biểu đồ nến 4h tương tác (macro kchart, static/kchart.js) ------------------------------------- */
