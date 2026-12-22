@@ -65,7 +65,7 @@ Since **4 December 2026** every result is counted **per signal**, the same way a
 
 - **Signals counted:** every strong 4h signal that the strategy's rules allow. A signal still counts if the bot's own order was late or failed (exchange error, margin). Signals **blocked by a rule** (overheated market, maximum open positions, opposite of a running position, daily loss stop) are logged as `rule` and not counted.
 - **Entry:** the close price of the 4h signal candle. **SL and TP3** come with the signal and never move.
-- **Exit:** the first **closed** 4h candle whose range touches SL or TP3. A candle touching both counts as SL. 100% is taken at TP3; there are no partial or manual closes.
+- **Exit:** the first **closed** 4h candle whose range touches SL or TP3. If one candle touches both, its 1-minute candles show which was hit first; both in the same minute counts as SL (since 22 December 2026, before that a candle touching both counted as SL). 100% is taken at TP3; there are no partial or manual closes. The Telegram channel posts each result within about 15 minutes of the touch; this site updates every 4 hours.
 - **R:** profit or loss divided by the initial risk, after trading fees both ways (0.05% per side), no funding. An SL is exactly −1R.
 
 These are **signal results, not the fills of any trading account**: real orders fill a little after the close, and slippage and funding are not included.
