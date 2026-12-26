@@ -49,7 +49,7 @@ document.addEventListener("keydown", function (ev) {
   if (box) { ev.preventDefault(); box.focus(); }
 });
 
-// Hộp số trên biểu đồ: .chart-wrap[data-tip] = JSON [{x: 0..1, t: tiêu đề, r: [[nhãn, giá trị], ...]}].
+// Hộp số trên biểu đồ: .chart-wrap[data-tip] = JSON [{x: 0..1, t: tiêu đề, r: [[nhãn, giá trị, 1 nếu là số tiền], ...]}].
 // Di chuột (hoặc chạm, kéo ngang trên điện thoại) -> đường dọc + hộp số của điểm gần nhất.
 (function () {
   function points(wrap) {
@@ -83,6 +83,7 @@ document.addEventListener("keydown", function (ev) {
       var v = document.createElement("span");
       k.textContent = row[0];
       v.textContent = row[1];
+      if (row[2]) v.className = "mny";          // nút con mắt đang ẩn số tiền thì che cả ở đây
       d.appendChild(k);
       d.appendChild(v);
       tip.appendChild(d);
@@ -190,8 +191,11 @@ document.addEventListener("click", function (ev) {
     if (imp && el.value !== "") {
       if (imp.getAttribute("data-kind") === "risk") {
         var w = Number(imp.getAttribute("data-wallet")), n = Number(imp.getAttribute("data-max")) || 40;
-        imp.textContent = (w ? "1 lệnh SL ≈ " + (v / w * 100).toFixed(1) + "% vốn " + fmt(w) + " · " : "")
-          + n + " lệnh cùng dính SL ≈ −" + fmt(v * n) + " USDT";
+        var sum = document.createElement("span");           // số tiền: nút con mắt che được
+        sum.className = "mny";
+        sum.textContent = "−" + fmt(v * n);
+        imp.replaceChildren((w ? "1 lệnh dính SL ≈ " + (v / w * 100).toFixed(1) + "% số dư. " : "") + n + " lệnh cùng dính SL ≈ ",
+          sum, " USDT" + (w ? ", bằng " + (v * n / w * 100).toFixed(0) + "% số dư." : "."));
       } else {
         var nt = Number(imp.getAttribute("data-notional"));
         imp.textContent = nt && v ? "Ký quỹ 1 lệnh trung vị ≈ " + fmt(nt / v) + " USDT ở " + v + "x" : "";
@@ -399,7 +403,7 @@ document.addEventListener("click", function (ev) {
   var b = ev.target.closest("[data-detail-close]");
   if (!b) return;
   var box = document.getElementById("detail");
-  if (box) box.innerHTML = '<div class="empty">Chọn một lệnh để xem chi tiết.</div>';
+  if (box) box.innerHTML = "";           // khung trống thì ẩn (components.css), bảng dùng hết bề ngang
   var u = new URL(location.href);
   u.searchParams.delete("sel");
   history.replaceState({ smt: 1 }, "", u.toString());

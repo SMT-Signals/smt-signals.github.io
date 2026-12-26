@@ -55,3 +55,29 @@
     sync();
   });
 })();
+
+// Nút con mắt (data-money-toggle, Tổng quan và Tài khoản): che mọi số tiền của tài khoản trên mọi trang (class "mny").
+// Nhớ trong localStorage, đặt data-money="hide" trên <html> trước khi vẽ trang để không lộ số lúc tải.
+(function () {
+  var KEY = "smt-money";
+  var root = document.documentElement;
+  try { if (localStorage.getItem(KEY) === "hide") root.setAttribute("data-money", "hide"); } catch (e) { /* bỏ qua */ }
+  function sync() {
+    var hidden = root.getAttribute("data-money") === "hide", text = hidden ? "Hiện số tiền" : "Ẩn số tiền";
+    document.querySelectorAll("[data-money-toggle]").forEach(function (b) {
+      b.setAttribute("aria-pressed", hidden ? "true" : "false");
+      b.setAttribute("aria-label", text);
+      b.setAttribute("title", text);
+    });
+  }
+  document.addEventListener("DOMContentLoaded", sync);
+  document.addEventListener("smt:swap", sync);
+  document.addEventListener("htmx:afterSettle", sync);
+  document.addEventListener("click", function (ev) {
+    if (!ev.target.closest("[data-money-toggle]")) return;
+    var hide = root.getAttribute("data-money") !== "hide";
+    if (hide) root.setAttribute("data-money", "hide"); else root.removeAttribute("data-money");
+    try { localStorage.setItem(KEY, hide ? "hide" : "show"); } catch (e) { /* chỉ đổi cho trang này */ }
+    sync();
+  });
+})();
