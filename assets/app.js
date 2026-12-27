@@ -19,7 +19,8 @@ function trackHere() {
     backPrev = sessionStorage.getItem("smt-prev");
   } catch (e) { /* chặn bộ nhớ: nút chỉ theo href */ }
 }
-trackHere();
+// Trang vỏ (boot.js): chưa phải trang thật, URL còn có thể đổi do chuyển hướng; chờ smt:swap.
+if (!document.documentElement.hasAttribute("data-boot")) trackHere();
 document.addEventListener("smt:swap", trackHere);
 document.addEventListener("click", function (ev) {
   var a = ev.target.closest("a[data-back]");
@@ -247,7 +248,7 @@ document.addEventListener("keydown", function (ev) {
 // thường. File tĩnh, tải CSV, API, link mở tab mới / có download / htmx luôn đi đường thường.
 (function () {
   var SAME = ".seg a, .pager a, .uline a, .pick-grid a, .cal a.day, .heat-grid a.cell, a[data-soft]";
-  var HARD = /^\/(static|tai|api|healthz|manifest)(\/|\.|$)/;
+  var HARD = /^\/(static|tai|api|healthz|manifest|sw|shell)(\/|\.|$)/;
   var bar = null, timer = null, ctl = null, seq = 0, shown = location.pathname;
   function barStart() {
     bar = bar || document.getElementById("loadbar");
@@ -378,6 +379,7 @@ document.addEventListener("keydown", function (ev) {
     go(url.toString(), true, false, f.matches("form.filters") && url.pathname === shown ? "same" : "page");
   });
   history.replaceState({ smt: 1 }, "", location.href);
+  document.addEventListener("smt:swap", function () { shown = location.pathname; });     // boot.js có thể đã đổi URL
   window.addEventListener("popstate", function (ev) {
     if (ev.state && ev.state.smt) go(location.href, false, false, "pop");
   });

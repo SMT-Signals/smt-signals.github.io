@@ -22,16 +22,19 @@
     btn.setAttribute("title", text);
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  // Bắt sự kiện ở document: web nội bộ đặt nút vào sau khi trang vỏ đã tải xong (boot.js, sự kiện smt:swap).
+  function sync() {
     var btn = document.getElementById("theme-btn");
-    if (!btn) return;
-    label(btn);
-    btn.addEventListener("click", function () {
-      var next = current() === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem(KEY, next); } catch (e) { /* không lưu được thì chỉ đổi cho trang này */ }
-      label(btn);
-    });
+    if (btn) label(btn);
+  }
+  document.addEventListener("DOMContentLoaded", sync);
+  document.addEventListener("smt:swap", sync);
+  document.addEventListener("click", function (ev) {
+    if (!ev.target.closest("#theme-btn")) return;
+    var next = current() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem(KEY, next); } catch (e) { /* không lưu được thì chỉ đổi cho trang này */ }
+    sync();
   });
 })();
 
