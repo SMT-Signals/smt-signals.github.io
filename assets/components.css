@@ -349,7 +349,9 @@ form.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .cal .day { min-height: 84px; padding: 8px; border-radius: 10px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
   text-decoration: none; color: var(--text); }
 .cal .day:not([class*="h-"]) { background: var(--tile); }
-.cal .day.out { opacity: .4; }
+.cal .day.out { background: none; opacity: .5; }
+.cal .day.out.pos .v { color: var(--pos); }
+.cal .day.out.neg .v { color: var(--neg); }
 .cal .day.today { box-shadow: inset 0 0 0 2px var(--accent); }
 .cal .day.sel { box-shadow: inset 0 0 0 2px var(--strong); }
 .cal .day .d { font-size: 12px; font-weight: 600; }
@@ -888,6 +890,7 @@ a.pbox:hover { border-color: var(--accent-line); }
 .ov-cap { flex: 0 1 300px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
 .ov-day { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 13px; color: var(--text-2); }
 .ov-day b { font-size: 17px; }
+.ov-cap .faint .num { white-space: nowrap; }
 .ov-spark { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--line-2);
   border-radius: 14px; background: var(--surface); text-decoration: none; color: inherit; }
 .ov-spark:hover, .ov-facts a:hover { border-color: var(--accent-line); }
@@ -907,6 +910,7 @@ a.pbox:hover { border-color: var(--accent-line); }
 .ov-facts a > span:first-child { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
 .ov-facts small { font-size: 11px; color: var(--faint); }
 .ov-facts b { font-size: 17px; }
+.ov-facts .ov-v { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; white-space: nowrap; }
 .ov-facts b:not([class*="pos"]):not([class*="neg"]) { color: var(--strong); }
 .ov-alerts { flex: 1 1 420px; }
 .ov-rules { flex: 1.35 1 540px; }
@@ -994,7 +998,6 @@ a.tile.near { display: flex; flex-direction: column; gap: 8px; padding: 10px 12p
 .sumline { padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 13px; }
 a.go { align-self: flex-start; display: inline-flex; align-items: center; min-height: 32px; text-decoration: none; }
 a.go:hover { text-decoration: underline; }
-.cal .day.none { min-height: 0; background: none; }
 .daybox { padding: 16px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--tile); display: flex; flex-direction: column; gap: 10px; }
 .grp tr.dim td.num, .grp tr.dim td.num.pos, .grp tr.dim td.num.neg { color: var(--faint); }
 .grp tfoot th, .grp tfoot td { padding: 12px 14px; border-top: 1px solid var(--line-2); text-align: left; color: var(--strong); font-weight: 700; }
