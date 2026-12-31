@@ -1,0 +1,9 @@
+📊 SMT Signals · December 2026
+Closed 37 signals: 24 TP3 · 13 SL
+Result +7.9R after fees · win rate 65% · max drawdown −3.7R
+Backtest expectation for 37 signals: +12.7R
+Since 21/10/2026: +49.5R
+
+Every signal: https://smt-signals.github.io/report/2026-12/
+Verify on GitHub: https://github.com/SMT-Signals/smt-signals.github.io/commits/main
+Not investment advice.
