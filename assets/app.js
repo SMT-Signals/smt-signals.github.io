@@ -380,6 +380,9 @@ document.addEventListener("keydown", function (ev) {
   });
   history.replaceState({ smt: 1 }, "", location.href);
   document.addEventListener("smt:swap", function () { shown = location.pathname; });     // boot.js có thể đã đổi URL
+  // hx-push-url (mở chi tiết lệnh): htmx tắt history (_head.html), URL do khối này ghi để Back / Forward luôn đi qua go().
+  // Để htmx tự lo thì nó thay cả <body>, mất thẻ <link> components.css của trang vỏ (boot.html): trang vỡ giao diện.
+  document.addEventListener("htmx:pushedIntoHistory", function (ev) { history.pushState({ smt: 1 }, "", ev.detail.path); });
   window.addEventListener("popstate", function (ev) {
     if (ev.state && ev.state.smt) go(location.href, false, false, "pop");
   });
